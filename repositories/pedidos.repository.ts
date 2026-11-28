@@ -66,7 +66,6 @@ export async function createOrderWithItems(data: CreateOrder) {
     await client.query("COMMIT");
 
     return pedido;
-
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;
@@ -75,23 +74,69 @@ export async function createOrderWithItems(data: CreateOrder) {
   }
 }
 
-export async function getOrderById(id: string, slug: string){
-  const res = await pool.query(`
+export async function getOrderById(id: string, slug: string) {
+  const res = await pool.query(
+    `
     SELECT 
-      A.id
+      A.id,
+      A.rua,,
+      A.numero,
+      A.complemento,
+      A.bairro,
+      A.cidade,
+      A.cep,
+      A.valor_frete,
+      A.observacao,
+      B.id AS item_id,
+      B.nome,
+      B.quantidade,
+      B.preco,
+      B.descricao
     FROM 
       pedidos AS A
     INNER JOIN
-      lojas AS B
+      itens_pedido AS B
+    INNER JOIN
+      lojas AS C
     ON
-      A.loja_id = B.id
+      A.loja_id = B.id AND
+      A.loja_id = C.id
     WHERE 
       A.id = $1 AND
-      B.slug = $2;
+      C.slug = $2;
 
-    `, [id, slug]);
+    `,
+    [id, slug],
+  );
 
-    return res.rows[0] ?? null;
+  const itensPedido = [];
+
+  for (const item of res.rows) {
+    const pedido = {
+      id: item.item_id,
+      rua: item.rua,
+      numero: item.numero,
+      complemento: item.complemento,
+      bairro: item.bairro,
+      cidade: item.cidade,
+      cep: item.cep,
+      valor_frete: item.valor_frete,
+      observacao: item.observacao,
+      items: [],
+    };
+
+    const itemPedido = {
+      id: item.id,
+      nome: item.nome,
+      quantidade: item.quantidade,
+      preco: item.preco,
+      descricao: item.descricao,
+    };
+
+    pedido.items.push(itemPedido);
+
+
+  return res.rows[0] ?? null;
 }
 
 export async function getOrdersBySlug(slug: string) {
@@ -123,19 +168,18 @@ export async function getOrdersBySlug(slug: string) {
   const orders: OrderDisplay[] = [];
 
   for (const row of res.rows) {
-    let order = orders.find(o => o.id === row.id);
+    let order = orders.find((o) => o.id === row.id);
 
-    if(!order){
+    if (!order) {
       order = {
         id: row.id,
         nome_cliente: row.nome_cliente,
         status: row.status,
         criado_em: row.criado_em,
         items: [],
-      }
+      };
 
       orders.push(order);
-
     }
 
     order.items.push({
@@ -143,8 +187,7 @@ export async function getOrdersBySlug(slug: string) {
       nome: row.nome,
       preco: row.preco,
       quantidade: row.quantidade,
-    })
-
+    });
   }
 
   return orders;

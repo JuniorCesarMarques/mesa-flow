@@ -102,6 +102,7 @@ export async function GET(request: Request) {
   const tokenData =
     (await response.json()) as MercadoPagoTokenResponse;
 
+
   await savePaymentIntegration(attempt.loja_id, tokenData);
 
   return Response.json({

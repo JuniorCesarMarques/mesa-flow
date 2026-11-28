@@ -2,6 +2,13 @@ import { encrypt } from "@/lib/crypto";
 import { pool } from "@/lib/db";
 import type { TokenData } from "@/types/payment";
 
+
+type UpdatePaymentTokens = {
+  access_token: string;
+  refresh_token: string;
+  expires_at: Date;
+};
+
 export async function savePaymentIntegration(
   storeId: string,
   tokenData: TokenData
@@ -43,6 +50,60 @@ export async function savePaymentIntegration(
   ];
 
   const { rows } = await pool.query(query, values);
+
+  return rows[0];
+}
+
+export async function getIntegrationBySlug(slug: string){
+
+  const query = `
+                  SELECT 
+                    B.expires_at <= NOW() AS expirado,
+                    B.mp_user_id
+                  FROM
+                    lojas AS A
+                  INNER JOIN
+                    integracoes_pagamento AS B
+                  ON 
+                    A.id = B.loja_id
+                  WHERE
+                    A.slug = $1;
+                  `
+
+  const res = await pool.query(query, [slug]);
+
+  return res.rows[0] ?? null;
+};
+
+
+
+export async function updatePaymentIntegrationTokens(
+  integrationId: string,
+  tokens: UpdatePaymentTokens
+) {
+  const query = `
+    UPDATE integracoes_pagamento
+    SET
+      access_token = $1,
+      refresh_token = $2,
+      expires_at = $3,
+      updated_at = NOW()
+    WHERE id = $4
+    RETURNING id;
+  `;
+
+  const values = [
+    encrypt(tokens.access_token),
+    encrypt(tokens.refresh_token),
+    tokens.expires_at,
+    integrationId,
+  ];
+
+  const { rows } = await pool.query(query, values);
+
+  if (!rows.length) {
+    throw new Error("Integração não encontrada");
+  }
 
   return rows[0];
 }
