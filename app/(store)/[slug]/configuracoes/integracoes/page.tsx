@@ -12,6 +12,8 @@ export default async function IntegrationsPage({ params }: Props) {
 
   const integration = await getIntegrationBySlug(slug);
 
+  console.log(integration);
+
   return (
     <main className="mx-auto max-w-5xl p-5 md:p-8">
       {/* Cabeçalho */}

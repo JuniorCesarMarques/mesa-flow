@@ -1,5 +1,4 @@
-import { decrypt, encrypt } from "@/lib/crypto";
-import { updatePaymentIntegrationTokens } from "@/repositories/pagamento-integracao-repository";
+import { decrypt } from "@/lib/crypto";
 
 export async function refreshMercadoPagoToken(integration: any) {
   const refreshToken = decrypt(integration.refresh_token);
@@ -25,17 +24,5 @@ export async function refreshMercadoPagoToken(integration: any) {
     throw new Error("Falha ao renovar token do Mercado Pago");
   }
 
-  const tokens = await response.json();
-
-  const expiresAt = new Date(
-    Date.now() + tokens.expires_in * 1000
-  );
-
-  await updatePaymentIntegrationTokens(integration.id, {
-    access_token: encrypt(tokens.access_token),
-    refresh_token: encrypt(tokens.refresh_token),
-    expires_at: expiresAt,
-  });
-
-  return tokens;
+  return await response.json();
 }

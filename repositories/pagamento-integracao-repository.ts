@@ -58,7 +58,10 @@ export async function getIntegrationBySlug(slug: string){
 
   const query = `
                   SELECT 
-                    B.expires_at <= NOW() AS expirado,
+                    B.id,
+                    B.access_token,
+                    B.refresh_token,
+                    B.expires_at,
                     B.mp_user_id
                   FROM
                     lojas AS A

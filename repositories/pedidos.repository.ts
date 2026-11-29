@@ -96,7 +96,8 @@ export async function getOrderById(id: string, slug: string) {
       B.nome,
       B.quantidade,
       B.preco,
-      B.descricao
+      B.descricao,
+      SUM(B.preco * B.quantidade) OVER (PARTITION BY A.id) + A.valor_frete AS valor_total
     FROM 
       pedidos AS A
     INNER JOIN
@@ -132,6 +133,7 @@ export async function getOrderById(id: string, slug: string) {
         cep: item.cep,
         valor_frete: item.valor_frete,
         observacao: item.observacao,
+        valor_total: item.valor_total,
         items: [],
       };
 

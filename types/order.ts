@@ -53,6 +53,7 @@ export type OrderSummaryProps = {
     cep: string | null;
     valor_frete: number | string | null;
     observacao: string | null;
+    valor_total: number,
     items: {
       id: string;
       nome: string;
