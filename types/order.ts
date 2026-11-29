@@ -42,3 +42,22 @@ export type OrderItem = {
 };
 
 export type OrderStatusType = "pendente" | "preparando" | "concluido" | "cancelado";
+
+export type OrderSummaryProps = {
+    id: string;
+    rua: string;
+    numero: string;
+    complemento: string;
+    bairro: string;
+    cidade: string;
+    cep: string | null;
+    valor_frete: number | string | null;
+    observacao: string | null;
+    items: {
+      id: string;
+      nome: string;
+      quantidade: number;
+      preco: number | string | null;
+      descricao: string;
+    }[];
+};

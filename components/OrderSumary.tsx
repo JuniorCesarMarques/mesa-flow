@@ -1,23 +1,5 @@
-type OrderSummaryProps = {
-  order: {
-    id: string;
-    rua: string;
-    numero: string;
-    complemento: string;
-    bairro: string;
-    cidade: string;
-    cep: string | null;
-    valor_frete: number | string | null;
-    observacao: string | null;
-    items: {
-      id: string;
-      nome: string;
-      quantidade: number;
-      preco: number | string | null;
-      descricao: string;
-    }[];
-  };
-};
+import { OrderSummaryProps } from "@/types/order";
+
 
 const formatCurrency = (value: number) =>
   new Intl.NumberFormat("pt-BR", {
@@ -25,12 +7,16 @@ const formatCurrency = (value: number) =>
     currency: "BRL",
   }).format(value);
 
-export default function OrderSummary({ order }: OrderSummaryProps) {
+export default function OrderSummary({ order }: { order: OrderSummaryProps}) {
+
+  console.log("PEDIDO", order);
   const subtotal = order.items.reduce(
     (total, item) =>
       total + Number(item.preco ?? 0) * item.quantidade,
     0
   );
+
+  console.log(subtotal)
 
   const frete = Number(order.valor_frete ?? 0);
   const total = subtotal + frete;

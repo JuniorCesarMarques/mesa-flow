@@ -1,5 +1,10 @@
 import { pool } from "@/lib/db";
-import { CreateOrder, OrderDisplay, OrderItem } from "@/types/order";
+import {
+  CreateOrder,
+  OrderDisplay,
+  OrderItem,
+  OrderSummaryProps,
+} from "@/types/order";
 import { PoolClient } from "pg";
 
 export const createOrder = async (data: CreateOrder, client: PoolClient) => {
@@ -79,7 +84,7 @@ export async function getOrderById(id: string, slug: string) {
     `
     SELECT 
       A.id,
-      A.rua,,
+      A.rua,
       A.numero,
       A.complemento,
       A.bairro,
@@ -96,10 +101,11 @@ export async function getOrderById(id: string, slug: string) {
       pedidos AS A
     INNER JOIN
       itens_pedido AS B
+    ON
+      A.id = B.pedido_id
     INNER JOIN
       lojas AS C
     ON
-      A.loja_id = B.id AND
       A.loja_id = C.id
     WHERE 
       A.id = $1 AND
@@ -109,39 +115,45 @@ export async function getOrderById(id: string, slug: string) {
     [id, slug],
   );
 
-  const itensPedido = [];
+  const itensPedido: OrderSummaryProps[] = [];
 
   for (const item of res.rows) {
-    const pedido = {
-      id: item.item_id,
-      rua: item.rua,
-      numero: item.numero,
-      complemento: item.complemento,
-      bairro: item.bairro,
-      cidade: item.cidade,
-      cep: item.cep,
-      valor_frete: item.valor_frete,
-      observacao: item.observacao,
-      items: [],
-    };
 
-    const itemPedido = {
-      id: item.id,
+  let pedido = itensPedido.find((p) => p.id === item.id);
+
+    if (!pedido) {
+      pedido = {
+        id: item.id,
+        rua: item.rua,
+        numero: item.numero,
+        complemento: item.complemento,
+        bairro: item.bairro,
+        cidade: item.cidade,
+        cep: item.cep,
+        valor_frete: item.valor_frete,
+        observacao: item.observacao,
+        items: [],
+      };
+
+      itensPedido.push(pedido);
+    } 
+
+    pedido.items.push({
+      id: item.item_id,
       nome: item.nome,
       quantidade: item.quantidade,
       preco: item.preco,
       descricao: item.descricao,
-    };
-
-    pedido.items.push(itemPedido);
+    });
 
 
-  return res.rows[0] ?? null;
+  }
+  return itensPedido[0];
 }
 
-export async function getOrdersBySlug(slug: string) {
-  const res = await pool.query(
-    `
+  export async function getOrdersBySlug(slug: string) {
+    const res = await pool.query(
+      `
     SELECT 
       A.id,
       A.nome_cliente,
@@ -162,33 +174,34 @@ export async function getOrdersBySlug(slug: string) {
       A.loja_id = C.id
     WHERE C.slug = $1;
       `,
-    [slug],
-  );
+      [slug],
+    );
 
-  const orders: OrderDisplay[] = [];
+    const orders: OrderDisplay[] = [];
 
-  for (const row of res.rows) {
-    let order = orders.find((o) => o.id === row.id);
+    for (const row of res.rows) {
+      let order = orders.find((o) => o.id === row.id);
 
-    if (!order) {
-      order = {
-        id: row.id,
-        nome_cliente: row.nome_cliente,
-        status: row.status,
-        criado_em: row.criado_em,
-        items: [],
-      };
+      if (!order) {
+        order = {
+          id: row.id,
+          nome_cliente: row.nome_cliente,
+          status: row.status,
+          criado_em: row.criado_em,
+          items: [],
+        };
 
-      orders.push(order);
+        orders.push(order);
+      }
+
+      order.items.push({
+        item_id: row.item_id,
+        nome: row.nome,
+        preco: row.preco,
+        quantidade: row.quantidade,
+      });
     }
 
-    order.items.push({
-      item_id: row.item_id,
-      nome: row.nome,
-      preco: row.preco,
-      quantidade: row.quantidade,
-    });
+    return orders;
   }
 
-  return orders;
-}
