@@ -5,7 +5,6 @@ import ConfigsList from "./ConfigsList";
 import { useState } from "react";
 import { Ingredient } from "@/types/ingredient";
 import IngredientsList from "./IngredientsList";
-import OrderSumary from "./OrderSumary";
 
 export default function PersonalizadoClient({
   configs,
@@ -44,7 +43,6 @@ export default function PersonalizadoClient({
         </div>
         <IngredientsList ingredients={ingredients} />
       </div>
-      <OrderSumary />
     </div>
   );
 }
