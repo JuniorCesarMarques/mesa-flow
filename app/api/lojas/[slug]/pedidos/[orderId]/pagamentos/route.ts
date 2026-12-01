@@ -43,6 +43,9 @@ export async function POST(
       formData,
     });
 
+    console.log("MP HTTP status:", mpResponse.status);
+    console.dir(mpResponse.data, { depth: null });
+
     const orderData = mpResponse.data.data;
 
     const paymentStatus =
@@ -72,6 +75,7 @@ export async function POST(
       providerOrderId: orderData.id,
     });
   } catch (err) {
+    console.log("Erro no catch:", err);
     return Response.json(
       { error: "Erro interno do servidor" },
       { status: 500 },

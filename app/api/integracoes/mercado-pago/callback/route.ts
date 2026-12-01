@@ -80,7 +80,6 @@ export async function GET(request: Request) {
         code,
         redirect_uri: redirectUri,
         code_verifier: attempt.code_verifier,
-        test_token: true
       }),
       cache: "no-store",
     }
