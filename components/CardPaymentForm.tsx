@@ -52,7 +52,7 @@ export function CardPaymentForm({ amount, orderId, slug }: CardPaymentFormProps)
     }
     const data = await response.json();
 
-    console.log(data);
+    console.log("Resposta da rota de pagamento", data);
   };
 
   return (

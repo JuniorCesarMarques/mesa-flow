@@ -7,7 +7,7 @@ type Props = {
 export function MercadoPagoCard({ storeSlug }: Props) {
   function handleConnect() {
     window.location.href =
-      `/api/integracoes/mercado-pago/conectar?store=${encodeURIComponent(storeSlug)}`;
+      `/api/lojas/${storeSlug}/integracoes/mercado-pago/conectar`;
   }
 
   return (

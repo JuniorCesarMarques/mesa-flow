@@ -1,11 +1,17 @@
+import {
+  createPaymentAttempt,
+  updatePaymentAttempt,
+} from "@/repositories/pagamento-repository";
 import { getOrderById } from "@/repositories/pedidos.repository";
+import { createMercadoPagoOrder } from "@/services/mercadopago/create-order";
+import { getValidAccessToken } from "@/services/mercadopago/get-valid-access-token";
+import { randomUUID } from "node:crypto";
 
 export async function POST(
   req: Request,
-  { params }: { params: Promise<{ slug: string, orderId: string }> },
+  { params }: { params: Promise<{ slug: string; orderId: string }> },
 ) {
   try {
-
     const { slug, orderId } = await params;
 
     const { formData } = await req.json();
@@ -19,9 +25,56 @@ export async function POST(
       );
     }
 
-    console.log(formData);
-    return Response.json({});
+    const accessToken = await getValidAccessToken(slug);
+
+    const idempotencyKey = randomUUID();
+
+    const attempt = await createPaymentAttempt({
+      pedidoId: order.id,
+      valor: Number(order.valor_total),
+      idempotencyKey,
+    });
+
+    const mpResponse = await createMercadoPagoOrder({
+      accessToken,
+      idempotencyKey,
+      orderId: order.id,
+      amount: order.valor_total.toString(),
+      formData,
+    });
+
+    const orderData = mpResponse.data.data;
+
+    const paymentStatus =
+      mpResponse.data.status ?? (mpResponse.ok ? "pending" : "error");
+
+    await updatePaymentAttempt({
+      id: attempt.id,
+      status: paymentStatus,
+      providerOrderId: orderData.id ?? null,
+      providerResponse: mpResponse.data,
+    });
+
+    if (!mpResponse.ok) {
+      console.error(
+        "Erro Mercado Pago:",
+        JSON.stringify(mpResponse.data, null, 2),
+      );
+
+      return Response.json(
+        { error: "Não foi possível processar o pagamento." },
+        { status: 502 },
+      );
+    }
+
+    return Response.json({
+      status: paymentStatus,
+      providerOrderId: orderData.id,
+    });
   } catch (err) {
-    return Response.json({error: "Erro interno do servidor"});
+    return Response.json(
+      { error: "Erro interno do servidor" },
+      { status: 500 },
+    );
   }
 }
