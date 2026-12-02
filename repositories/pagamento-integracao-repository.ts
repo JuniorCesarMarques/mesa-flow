@@ -59,6 +59,7 @@ export async function getIntegrationBySlug(slug: string){
   const query = `
                   SELECT 
                     B.id,
+                    B.public_key,
                     B.access_token,
                     B.refresh_token,
                     B.expires_at,

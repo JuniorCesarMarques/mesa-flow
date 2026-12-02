@@ -102,7 +102,6 @@ export default function CheckoutForm() {
 
     const pedido = { ...data, ...cartFormated };
 
-    console.log("PEDIDO", pedido)
 
     const res = await fetch(`/api/lojas/${slug}/pedidos`, {
       method: "POST",

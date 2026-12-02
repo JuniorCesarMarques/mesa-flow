@@ -10,6 +10,7 @@ if (!publicKey) {
 
 initMercadoPago(publicKey);
 
+
 type CardPaymentFormProps = {
   amount: number;
   orderId: string;
@@ -17,6 +18,7 @@ type CardPaymentFormProps = {
 };
 
 export function CardPaymentForm({ amount, orderId, slug }: CardPaymentFormProps) {
+
   const initialization = {
     amount,
   };
