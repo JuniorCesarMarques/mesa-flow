@@ -15,7 +15,7 @@ const params = new URLSearchParams({
     `https://nominatim.openstreetmap.org/search?${params}`,
     {
       headers: {
-        "User-Agent": "MesaFlow/1.0 (contato: seu-email@gmail.com)",
+        "User-Agent": "MesaWay/1.0 (contato: seu-email@gmail.com)",
         Accept: "application/json",
       },
     },

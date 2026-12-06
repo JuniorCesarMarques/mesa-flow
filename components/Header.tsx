@@ -37,7 +37,7 @@ export default function Header({ storeName, storeLogo, session }: HeaderProps) {
   }, []);
 
   return (
-    <header className="w-full bg-white fixed top-0 z-10">
+    <header className="fixed top-0 z-20 w-full border-b border-gray-200 bg-white shadow-sm">
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6">
         {/* Logo */}
         <div className="flex items-center gap-2">
@@ -53,7 +53,7 @@ export default function Header({ storeName, storeLogo, session }: HeaderProps) {
           <div>
             <h1 className="text-xl font-bold text-gray-900">{storeName}</h1>
 
-            <p className="text-xs text-gray-500">Sabor que conquista</p>
+            {/* <p className="text-xs text-gray-500">Sabor que conquista</p> */}
           </div>
         </div>
 

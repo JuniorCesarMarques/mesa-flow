@@ -18,10 +18,10 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "MesaFlow",
-    template: "%s | MesaFlow",
+    default: "MesaWay",
+    template: "%s | MesaWay",
   },
-  description: "Encontre produtos e lojas no MesaFlow.",
+  description: "Encontre produtos e lojas no MesaWay.",
 };
 
 export default function RootLayout({
@@ -43,7 +43,7 @@ export default function RootLayout({
           }}
         >
           <Header />
-            {children}
+            <div className="pt-20">{children}</div>
           <Toaster />
         </ConfigProvider>
       </body>

@@ -201,7 +201,7 @@ export default function Home() {
           </h2>
 
           <p className="mt-4 text-base leading-7 text-zinc-600 sm:text-lg sm:leading-normal">
-            Do cadastro dos produtos até o recebimento do pedido, o MesaFlow
+            Do cadastro dos produtos até o recebimento do pedido, o MesaWay
             simplifica a operação do seu negócio.
           </p>
         </div>
@@ -260,7 +260,7 @@ export default function Home() {
 
               <p className="mt-5 text-base leading-7 text-zinc-400 sm:text-lg sm:leading-8">
                 Você não precisa entender de programação ou tecnologia.
-                Configure seu negócio e deixe o MesaFlow cuidar da parte
+                Configure seu negócio e deixe o MesaWay cuidar da parte
                 complicada.
               </p>
 
@@ -362,7 +362,7 @@ export default function Home() {
             </h2>
 
             <p className="mt-5 text-base leading-7 text-zinc-600 sm:mt-6 sm:text-lg sm:leading-8">
-              O MesaFlow foi pensado para tirar a complexidade da tecnologia
+              O MesaWay foi pensado para tirar a complexidade da tecnologia
               das suas mãos e colocar as ferramentas certas para o seu negócio
               trabalhar melhor.
             </p>
@@ -425,12 +425,12 @@ export default function Home() {
             </div>
 
             <span className="font-bold">
-              Mesa<span className="text-orange-500">Flow</span>
+              Mesa<span className="text-orange-500">Way</span>
             </span>
           </div>
 
           <p className="text-xs leading-5 text-zinc-400 sm:text-sm">
-            © 2026 MesaFlow. Todos os direitos reservados.
+            © 2026 MesaWay. Todos os direitos reservados.
           </p>
         </div>
       </footer>
