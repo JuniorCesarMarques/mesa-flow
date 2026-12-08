@@ -20,7 +20,7 @@ export default function MPIntegration() {
 
   useEffect(() => {
     (async () => {
-      const res = await fetch(`${BASE_URL}/api/lojas/${slug}/integracoes/mercado-pago`);
+      const res = await fetch(`/api/lojas/${slug}/integracoes/mercado-pago`);
 
       if(!res.ok){
         toast.error("Erro ao buscar integrações");
