@@ -11,18 +11,23 @@ export type MenuOptionsType = {
   href: string;
 };
 
+type StoreInfo = {
+  name: string;
+  logo_path: string;
+  slug: string;
+}
+
 export type HeaderProps = {
-  storeName: string;
-  storeLogo: string;
+  storeInfo: StoreInfo;
   session: Session | null;
 };
 
-export default function Header({ storeName, storeLogo, session }: HeaderProps) {
+export default function Header({ storeInfo, session }: HeaderProps) {
   const [isOpen, setIsOpen] = useState(false);
   const { slug } = useParams();
 
   const menuOptions: MenuOptionsType[] = [
-    { label: "Início", href: "/" },
+    { label: "Início", href: `/${storeInfo.slug}` },
     { label: "Sobre", href: "/" },
     { label: "Contato", href: "/" },
     ...(session ? [{ label: "Configurações", href: `/${slug}/config` }] : [])
@@ -36,6 +41,8 @@ export default function Header({ storeName, storeLogo, session }: HeaderProps) {
     });
   }, []);
 
+  console.log("Render");
+
   return (
     <header className="fixed top-0 z-20 w-full border-b border-gray-200 bg-white shadow-sm">
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6">
@@ -43,15 +50,15 @@ export default function Header({ storeName, storeLogo, session }: HeaderProps) {
         <div className="flex items-center gap-2">
           <Image
             className="rounded-full"
-            src={storeLogo}
+            src={storeInfo.logo_path}
             alt="Logo"
-            width={80}
-            height={80}
+            width={70}
+            height={70}
             unoptimized
           />
 
           <div>
-            <h1 className="text-xl font-bold text-gray-900">{storeName}</h1>
+            <h1 className="text-xl font-bold text-gray-900">{storeInfo.name}</h1>
 
             {/* <p className="text-xs text-gray-500">Sabor que conquista</p> */}
           </div>

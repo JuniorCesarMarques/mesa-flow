@@ -27,8 +27,16 @@ export default function CartProvider({ children }: { children: ReactNode }) {
   
   const [state, dispatch] = useReducer(
     cartReducer,
-    JSON.parse(localStorage.getItem("cart") ?? '{"items": []}'),
+    {"items": []},
   );
+
+  useEffect(() => {
+    const cart = localStorage.getItem("cart");
+
+    if(cart){
+      dispatch({type: "LOAD_CART", payload: JSON.parse(cart)});
+    }
+  }, [])
 
   const quantity = state.items.reduce(
     (accumulator, item) => accumulator + item.quantity,

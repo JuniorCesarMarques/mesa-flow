@@ -1,5 +1,6 @@
 "use client";
 
+import MPIntegration from "@/components/MPIntegration";
 import { useState } from "react";
 
 const tabs = [
@@ -142,7 +143,9 @@ export default function ConfiguracoesPage() {
               <p className="text-gray-500 mt-2">
                 Configure como seus clientes podem pagar.
               </p>
+              <MPIntegration />
             </div>
+            
           )}
 
 

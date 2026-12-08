@@ -11,6 +11,10 @@ export type CartState = {
 };
 
 export type CartAction =
+  {
+    type: "LOAD_CART",
+    payload: CartState
+  }
   | {
       type: "ADD_ITEM";
       payload: CartItem;
@@ -31,6 +35,11 @@ export const initialState: CartState = { items: [] };
 
 export function cartReducer(state: CartState, action: CartAction): CartState {
   switch (action.type) {
+
+    case "LOAD_CART": {
+      return action.payload;
+    }
+
     case "ADD_ITEM": {
       const existingItem = state.items.find(
         (item) => item.id === action.payload.id,

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { MenuOptionsType } from "./Header";
 
 type MenuOptionsProps = {
@@ -15,9 +16,9 @@ export default function MenuOptions({
         <ul className="py-2">
           {options.map((opt, index) => (
             <li key={index}>
-              <a href={`${opt.href}`} className="block px-4 py-3 hover:bg-gray-100">
+              <Link href={`${opt.href}`} className="block px-4 py-3 hover:bg-gray-100">
                 {opt.label}
-              </a>
+              </Link>
             </li>
           ))}
 

@@ -35,13 +35,13 @@ export default async function PlatformLayout({
   if (!storeInfo) {
     notFound();
   }
+  
 
   return (
     <>
     <CartProvider>
       <Header
-        storeName={storeInfo.name}
-        storeLogo={storeInfo.logo_path}
+        storeInfo={{...storeInfo, slug}}
         session={session}
       />
       {children}

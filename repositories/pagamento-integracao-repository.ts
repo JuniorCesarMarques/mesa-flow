@@ -1,5 +1,6 @@
 import { encrypt } from "@/lib/crypto";
 import { pool } from "@/lib/db";
+import { Integration } from "@/types/integration";
 import type { TokenData } from "@/types/payment";
 
 
@@ -54,7 +55,7 @@ export async function savePaymentIntegration(
   return rows[0];
 }
 
-export async function getIntegrationBySlug(slug: string){
+export async function getIntegrationBySlug(slug: string): Promise<Integration | null>{
 
   const query = `
                   SELECT 
