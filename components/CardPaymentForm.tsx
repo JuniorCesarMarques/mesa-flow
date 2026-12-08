@@ -58,7 +58,7 @@ export function CardPaymentForm({ amount, orderId, slug }: CardPaymentFormProps)
     const data = await response.json();
 
     if(data.status === "processed"){
-      router.push("/pospayment")
+      router.push(`/${slug}/pedido/${orderId}`)
     }
 
     console.log("Resposta da rota de pagamento", data);
