@@ -12,56 +12,51 @@ export async function POST(
 
     const store = await getStoreBySlug(slug);
 
-    const {
-      nome_cliente,
-      telefone_cliente,
-      cep,
-      rua,
-      numero,
-      complemento,
-      bairro,
-      cidade,
-      observacao,
-      items
-    } = await req.json();
-
-    const enderecoCliente = {
-      logradouro: rua,
-      numero,
-      bairro,
-      localidade: cidade,
-      uf: "SP",
-      cep,
-      pais: "Brasil",
-    };
-
-    const enderecoLoja = {
-      logradouro: store.logradouro,
-      numero: store.numero,
-      bairro: store.bairro,
-      localidade: store.cidade,
-      uf: store.uf,
-      cep: store.cep,
-      pais: store.pais
-    };
-
-    const frete = await calcularFrete(enderecoCliente, enderecoLoja);
-
+    const body = await req.json();
+    
     const novoPedido = {
+      ...body,
       loja_id: store.id,
-      nome_cliente,
-      telefone_cliente,
-      cep,
-      rua,
-      numero,
-      complemento,
-      bairro,
-      cidade,
-      observacao,
-      items
     }
 
     const pedido = await createOrderWithItems(novoPedido);
+    
+    // const {
+    //   nome_cliente,
+    //   telefone_cliente,
+    //   cep,
+    //   rua,
+    //   numero,
+    //   complemento,
+    //   bairro,
+    //   cidade,
+    //   observacao,
+    //   items
+    // } = await req.json();
+
+
+    // const enderecoCliente = {
+    //   logradouro: rua,
+    //   numero,
+    //   bairro,
+    //   localidade: cidade,
+    //   uf: "SP",
+    //   cep,
+    //   pais: "Brasil",
+    // };
+
+    // const enderecoLoja = {
+    //   logradouro: store.logradouro,
+    //   numero: store.numero,
+    //   bairro: store.bairro,
+    //   localidade: store.cidade,
+    //   uf: store.uf,
+    //   cep: store.cep,
+    //   pais: store.pais
+    // };
+
+    // const frete = await calcularFrete(enderecoCliente, enderecoLoja);
+
 
     return Response.json(pedido, {status: 200});
   } catch (err) {

@@ -1,6 +1,7 @@
 "use client";
 
 import { CardPayment, initMercadoPago } from "@mercadopago/sdk-react";
+import { useRouter } from "next/navigation";
 
 const publicKey = process.env.NEXT_PUBLIC_MERCADO_PAGO_PUBLIC_KEY;
 
@@ -18,6 +19,8 @@ type CardPaymentFormProps = {
 };
 
 export function CardPaymentForm({ amount, orderId, slug }: CardPaymentFormProps) {
+
+  const router = useRouter();
 
   const initialization = {
     amount,
@@ -53,6 +56,10 @@ export function CardPaymentForm({ amount, orderId, slug }: CardPaymentFormProps)
       throw new Error("Não foi possível processar o pagamento.");
     }
     const data = await response.json();
+
+    if(data.status === "processed"){
+      router.push("/pospayment")
+    }
 
     console.log("Resposta da rota de pagamento", data);
   };

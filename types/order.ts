@@ -1,3 +1,5 @@
+export type OrderPaymentStatus = "pendente" | "pago" | "recusado";
+
 export type CreateOrder =  Omit<Order, "id" | "status" | "criado_em">;
 
 export type OrderDisplay = {
@@ -53,6 +55,8 @@ export type OrderSummaryProps = {
     cep: string | null;
     valor_frete: number | string | null;
     observacao: string | null;
+    status: OrderStatusType;
+    status_pagamento: OrderPaymentStatus;
     valor_total: number,
     items: {
       id: string;

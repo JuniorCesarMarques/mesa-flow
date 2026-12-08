@@ -16,8 +16,6 @@ export default function MPIntegration() {
 
   const [loading, setLoading] = useState(true);
 
-  const BASE_URL = process.env.NEXT_PUBLIC_APP_URL;
-
   useEffect(() => {
     (async () => {
       const res = await fetch(`/api/lojas/${slug}/integracoes/mercado-pago`);

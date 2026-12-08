@@ -18,10 +18,7 @@ export async function getValidAccessToken(slug: string) {
     return decrypt(integration.access_token);
   }
 
-
   const newTokens = await refreshMercadoPagoToken(integration);
-
-  console.log("Novos tokens:", newTokens);
 
   const expiresAt = new Date(
     Date.now() + newTokens.expires_in * 1000

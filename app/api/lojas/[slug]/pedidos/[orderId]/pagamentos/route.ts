@@ -2,7 +2,10 @@ import {
   createPaymentAttempt,
   updatePaymentAttempt,
 } from "@/repositories/pagamento-repository";
-import { getOrderById } from "@/repositories/pedidos.repository";
+import {
+  getOrderById,
+  updateOrderPaymentStatus,
+} from "@/repositories/pedidos.repository";
 import { createMercadoPagoOrder } from "@/services/mercadopago/create-order";
 import { getValidAccessToken } from "@/services/mercadopago/get-valid-access-token";
 import { randomUUID } from "node:crypto";
@@ -13,6 +16,10 @@ export async function POST(
 ) {
   try {
     const { slug, orderId } = await params;
+
+    if (!slug || !orderId) {
+      return Response.json({ error: "Parametros inválidos" }, { status: 400 });
+    }
 
     const { formData } = await req.json();
 
@@ -46,7 +53,7 @@ export async function POST(
     console.log("MP HTTP status:", mpResponse.status);
     console.dir(mpResponse.data, { depth: null });
 
-    const orderData = mpResponse.data.data;
+    const orderData = mpResponse.data;
 
     const paymentStatus =
       mpResponse.data.status ?? (mpResponse.ok ? "pending" : "error");
@@ -55,7 +62,7 @@ export async function POST(
       id: attempt.id,
       status: paymentStatus,
       providerOrderId: orderData.id ?? null,
-      providerResponse: mpResponse.data,
+      providerResponse: orderData,
     });
 
     if (!mpResponse.ok) {
@@ -68,6 +75,10 @@ export async function POST(
         { error: "Não foi possível processar o pagamento." },
         { status: 502 },
       );
+    }
+
+    if (paymentStatus === "processed") {
+      await updateOrderPaymentStatus(order.id, "pago");
     }
 
     return Response.json({

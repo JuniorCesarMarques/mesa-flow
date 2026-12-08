@@ -3,6 +3,7 @@ import {
   CreateOrder,
   OrderDisplay,
   OrderItem,
+  OrderPaymentStatus,
   OrderSummaryProps,
 } from "@/types/order";
 import { PoolClient } from "pg";
@@ -92,6 +93,8 @@ export async function getOrderById(id: string, slug: string) {
       A.cep,
       A.valor_frete,
       A.observacao,
+      A.status,
+      A.status_pagamento,
       B.id AS item_id,
       B.nome,
       B.quantidade,
@@ -133,6 +136,8 @@ export async function getOrderById(id: string, slug: string) {
         cep: item.cep,
         valor_frete: item.valor_frete,
         observacao: item.observacao,
+        status: item.status,
+        status_pagamento: item.status_pagamento,
         valor_total: item.valor_total,
         items: [],
       };
@@ -206,4 +211,17 @@ export async function getOrderById(id: string, slug: string) {
 
     return orders;
   }
+
+export const updateOrderPaymentStatus = async (orderId: string, status: OrderPaymentStatus) => {
+
+  const res = await pool.query(`
+        UPDATE pedidos SET status_pagamento = $1 WHERE id = $2;
+    `,[status, orderId]);
+
+    if(res.rowCount === 0){
+      throw new Error("Pedido não encontrado para atualização");
+    };
+
+    return true;
+}
 
