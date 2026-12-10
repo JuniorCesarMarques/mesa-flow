@@ -122,8 +122,7 @@ export async function getOrderById(id: string, slug: string) {
   const itensPedido: OrderSummaryProps[] = [];
 
   for (const item of res.rows) {
-
-  let pedido = itensPedido.find((p) => p.id === item.id);
+    let pedido = itensPedido.find((p) => p.id === item.id);
 
     if (!pedido) {
       pedido = {
@@ -143,7 +142,7 @@ export async function getOrderById(id: string, slug: string) {
       };
 
       itensPedido.push(pedido);
-    } 
+    }
 
     pedido.items.push({
       id: item.item_id,
@@ -152,15 +151,33 @@ export async function getOrderById(id: string, slug: string) {
       preco: item.preco,
       descricao: item.descricao,
     });
-
-
   }
   return itensPedido[0];
 }
 
-  export async function getOrdersBySlug(slug: string) {
-    const res = await pool.query(
-      `
+export async function getOrderForUpdate(
+  client: PoolClient,
+  id: string,
+  slug: string,
+) {
+  const res = await client.query(
+    `
+      SELECT *
+      FROM pedidos A
+      INNER JOIN lojas C ON A.loja_id = C.id
+      WHERE A.id = $1
+        AND C.slug = $2
+      FOR UPDATE OF A;
+    `,
+    [id, slug],
+  );
+
+  return res.rows[0] ?? null;
+}
+
+export async function getOrdersBySlug(slug: string) {
+  const res = await pool.query(
+    `
     SELECT 
       A.id,
       A.nome_cliente,
@@ -181,47 +198,51 @@ export async function getOrderById(id: string, slug: string) {
       A.loja_id = C.id
     WHERE C.slug = $1;
       `,
-      [slug],
-    );
+    [slug],
+  );
 
-    const orders: OrderDisplay[] = [];
+  const orders: OrderDisplay[] = [];
 
-    for (const row of res.rows) {
-      let order = orders.find((o) => o.id === row.id);
+  for (const row of res.rows) {
+    let order = orders.find((o) => o.id === row.id);
 
-      if (!order) {
-        order = {
-          id: row.id,
-          nome_cliente: row.nome_cliente,
-          status: row.status,
-          criado_em: row.criado_em,
-          items: [],
-        };
+    if (!order) {
+      order = {
+        id: row.id,
+        nome_cliente: row.nome_cliente,
+        status: row.status,
+        criado_em: row.criado_em,
+        items: [],
+      };
 
-        orders.push(order);
-      }
-
-      order.items.push({
-        item_id: row.item_id,
-        nome: row.nome,
-        preco: row.preco,
-        quantidade: row.quantidade,
-      });
+      orders.push(order);
     }
 
-    return orders;
+    order.items.push({
+      item_id: row.item_id,
+      nome: row.nome,
+      preco: row.preco,
+      quantidade: row.quantidade,
+    });
   }
 
-export const updateOrderPaymentStatus = async (orderId: string, status: OrderPaymentStatus) => {
-
-  const res = await pool.query(`
-        UPDATE pedidos SET status_pagamento = $1 WHERE id = $2;
-    `,[status, orderId]);
-
-    if(res.rowCount === 0){
-      throw new Error("Pedido não encontrado para atualização");
-    };
-
-    return true;
+  return orders;
 }
 
+export const updateOrderPaymentStatus = async (
+  orderId: string,
+  status: OrderPaymentStatus,
+) => {
+  const res = await pool.query(
+    `
+        UPDATE pedidos SET status_pagamento = $1 WHERE id = $2;
+    `,
+    [status, orderId],
+  );
+
+  if (res.rowCount === 0) {
+    throw new Error("Pedido não encontrado para atualização");
+  }
+
+  return true;
+};

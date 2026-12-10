@@ -1,6 +1,5 @@
 import { CardPaymentForm } from "@/components/CardPaymentForm";
 import OrderSumary from "@/components/OrderSumary";
-import { getIntegrationBySlug } from "@/repositories/pagamento-integracao-repository";
 import { getOrderById } from "@/repositories/pedidos.repository";
 
 export default async function Pagamento({
@@ -12,11 +11,11 @@ export default async function Pagamento({
 
   const order = await getOrderById(orderId, slug);
 
-
   if (!order) {
     return;
   }
 
+  
   return (
     <div className="w-full max-w-xl mx-auto">
       <OrderSumary order={order} />

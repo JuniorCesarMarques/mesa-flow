@@ -3,12 +3,13 @@ import {
   updatePaymentAttempt,
 } from "@/repositories/pagamento-repository";
 import {
-  getOrderById,
   updateOrderPaymentStatus,
 } from "@/repositories/pedidos.repository";
 import { createMercadoPagoOrder } from "@/services/mercadopago/create-order";
 import { getValidAccessToken } from "@/services/mercadopago/get-valid-access-token";
 import { randomUUID } from "node:crypto";
+
+import validateOrderForPayment from "@/services/pedidos";
 
 export async function POST(
   req: Request,
@@ -23,12 +24,19 @@ export async function POST(
 
     const { formData } = await req.json();
 
-    const order = await getOrderById(orderId, slug);
+    const { order, reason } = await validateOrderForPayment(orderId, slug);
 
-    if (!order) {
+    if (reason === "not_found") {
       return Response.json(
         { error: "Pedido não pertence a loja" },
         { status: 404 },
+      );
+    }
+
+    if (reason === "already_paid") {
+      return Response.json(
+        { error: "Este pedido não pode receber pagamento." },
+        { status: 409 },
       );
     }
 
@@ -93,3 +101,5 @@ export async function POST(
     );
   }
 }
+
+

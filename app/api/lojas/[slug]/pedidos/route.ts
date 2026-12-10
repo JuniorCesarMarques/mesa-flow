@@ -20,6 +20,8 @@ export async function POST(
     }
 
     const pedido = await createOrderWithItems(novoPedido);
+
+    
     
     // const {
     //   nome_cliente,

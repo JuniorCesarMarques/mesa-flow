@@ -1,4 +1,4 @@
-export type OrderPaymentStatus = "pendente" | "pago" | "recusado";
+export type OrderPaymentStatus = "pendente" | "processando" | "pago" | "recusado";
 
 export type CreateOrder =  Omit<Order, "id" | "status" | "criado_em">;
 
