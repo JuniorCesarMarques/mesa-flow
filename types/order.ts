@@ -29,6 +29,8 @@ export type Order = {
   cidade: string;
   observacao: string;
   status: OrderStatusType;
+  status_pagamento: OrderPaymentStatus;
+  valor_total: number;
   criado_em: string;
   items: OrderItem[];
 };

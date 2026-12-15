@@ -1,6 +1,7 @@
 import { pool } from "@/lib/db";
 import {
   CreateOrder,
+  Order,
   OrderDisplay,
   OrderItem,
   OrderPaymentStatus,
@@ -159,15 +160,22 @@ export async function getOrderForUpdate(
   client: PoolClient,
   id: string,
   slug: string,
-) {
+): Promise<Omit<Order, "items"> | null> {
   const res = await client.query(
     `
-      SELECT *
+      SELECT 
+        A.id,
+        SUM(B.preco * B.quantidade) OVER (PARTITION BY A.id) + A.valor_frete AS valor_total
       FROM pedidos A
-      INNER JOIN lojas C ON A.loja_id = C.id
-      WHERE A.id = $1
-        AND C.slug = $2
-      FOR UPDATE OF A;
+        INNER JOIN 
+      itens_pedido AS B
+        ON
+      A.id = B.pedido_id
+        INNER JOIN lojas AS C 
+      ON A.loja_id = C.id
+        WHERE A.id = $1
+      AND C.slug = $2
+        FOR UPDATE OF A;
     `,
     [id, slug],
   );
@@ -232,8 +240,9 @@ export async function getOrdersBySlug(slug: string) {
 export const updateOrderPaymentStatus = async (
   orderId: string,
   status: OrderPaymentStatus,
+  client: PoolClient
 ) => {
-  const res = await pool.query(
+  const res = await client.query(
     `
         UPDATE pedidos SET status_pagamento = $1 WHERE id = $2;
     `,

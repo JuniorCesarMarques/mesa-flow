@@ -1,18 +1,22 @@
 
 import { pool } from "@/lib/db";
+import { PaymentAttempt } from "@/types/payment";
+import { PoolClient } from "pg";
 
 interface CreatePaymentAttempt {
   pedidoId: string;
   valor: number;
   idempotencyKey: string;
+  client: PoolClient
 }
 
 export async function createPaymentAttempt({
   pedidoId,
   valor,
   idempotencyKey,
-}: CreatePaymentAttempt) {
-  const result = await pool.query(
+  client
+}: CreatePaymentAttempt): Promise<PaymentAttempt> {
+  const result = await client.query(
     `
       INSERT INTO tentativas_pagamento (
         pedido_id,
@@ -29,6 +33,7 @@ export async function createPaymentAttempt({
 }
 
 interface UpdatePaymentAttempt {
+  client: PoolClient;
   id: string;
   status: string;
   providerOrderId: string | null;
@@ -36,12 +41,13 @@ interface UpdatePaymentAttempt {
 }
 
 export async function updatePaymentAttempt({
+  client,
   id,
   status,
   providerOrderId,
   providerResponse,
 }: UpdatePaymentAttempt) {
-  const result = await pool.query(
+  const result = await client.query(
     `
       UPDATE tentativas_pagamento
       SET
@@ -61,4 +67,28 @@ export async function updatePaymentAttempt({
   );
 
   return result.rows[0] ?? null;
+}
+
+export async function getIdemPotencyKeyFromAttempt(pedidoId: string){
+
+  const res = await pool.query(`
+      SELECT 
+        idempotency_key
+      FROM
+        tentativas_pagamento
+      WHERE pedido_id = $1
+    `, [pedidoId])
+
+  return res.rows[0]?.idempotency_key ?? null;
+}
+
+export async function getAttemptByOrderId(orderId: string): Promise<PaymentAttempt>{
+  const res = await pool.query(`
+      SELECT *
+        FROM
+      tentativas_pagamento
+        WHERE pedido_id = $1
+    `, [orderId]);
+
+    return res.rows[0] ?? null;
 }

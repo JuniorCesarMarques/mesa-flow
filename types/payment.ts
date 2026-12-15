@@ -8,3 +8,10 @@ export type TokenData = {
   public_key: string;
   live_mode: boolean;
 };
+
+export type PaymentAttempt = {
+  id: string;
+  pedido_id: string;
+  valor: number;
+  idempotency_key: string;
+}
