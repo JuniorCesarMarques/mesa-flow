@@ -58,7 +58,7 @@ export async function createOrderItem(data: OrderItem, client: PoolClient) {
   );
 }
 
-export async function createOrderWithItems(data: CreateOrder) {
+export async function createOrderWithItems(data: CreateOrder, slug: string) {
   const client = await pool.connect();
 
   try {
@@ -67,18 +67,45 @@ export async function createOrderWithItems(data: CreateOrder) {
     const pedido = await createOrder(data, client);
 
     for (const item of data.items) {
-      await createOrderItem({ ...item, pedido_id: pedido.id }, client);
+
+      const precoItem = await getItemPrice(client, Number(item.id), slug);
+
+      if(precoItem === null){
+        await client.query("ROLLBACK");
+        return { success: false, message: "Produto inesistente ou de outra loja" } as const;
+      }
+
+      await createOrderItem({ ...item, pedido_id: pedido.id, preco: precoItem }, client);
     }
 
     await client.query("COMMIT");
 
-    return pedido;
+    return { success: true, pedido } as const;
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;
   } finally {
     client.release();
   }
+}
+
+export async function getItemPrice(client: PoolClient, productId: number, slug: string) {
+
+  const res = await client.query(`
+      SELECT
+        A.preco
+      FROM
+        produtos AS A
+      INNER JOIN
+        lojas AS B
+      ON
+        A.loja_id = B.id
+      WHERE
+        A.id = $1 AND
+        B.slug = $2
+    `, [productId, slug])
+
+    return res.rows[0]?.preco ?? null;
 }
 
 export async function getOrderById(id: string, slug: string) {
@@ -158,29 +185,50 @@ export async function getOrderById(id: string, slug: string) {
 
 export async function getOrderForUpdate(
   client: PoolClient,
-  id: string,
+  orderId: string,
   slug: string,
 ): Promise<Omit<Order, "items"> | null> {
   const res = await client.query(
     `
-      SELECT 
-        A.id,
-        SUM(B.preco * B.quantidade) OVER (PARTITION BY A.id) + A.valor_frete AS valor_total
-      FROM pedidos A
-        INNER JOIN 
-      itens_pedido AS B
-        ON
-      A.id = B.pedido_id
-        INNER JOIN lojas AS C 
-      ON A.loja_id = C.id
-        WHERE A.id = $1
-      AND C.slug = $2
-        FOR UPDATE OF A;
+    SELECT
+      A.*
+    FROM
+      pedidos AS A
+    INNER JOIN
+      lojas AS C
+    ON
+      A.loja_id = C.id
+    WHERE
+      A.id = $1 AND
+      C.slug = $2
+    FOR UPDATE OF A;
     `,
-    [id, slug],
+    [orderId, slug],
   );
 
   return res.rows[0] ?? null;
+}
+
+export async function getOrderTotalValue(client: PoolClient, slug: string, orderId: string) {
+  const res = await client.query(`
+    SELECT
+      SUM(B.preco * B.quantidade) OVER (PARTITION BY A.id) + A.valor_frete AS total_value
+    FROM
+      pedidos AS A
+    INNER JOIN
+      itens_pedido AS B
+    ON
+      A.id = B.pedido_id
+    INNER JOIN
+      lojas AS C
+    ON
+      A.loja_id = C.id
+    WHERE
+      A.id = $1 AND
+      C.slug = $2
+    `, [orderId, slug]);
+
+    return res.rows[0]?.total_value ?? null;
 }
 
 export async function getOrdersBySlug(slug: string) {

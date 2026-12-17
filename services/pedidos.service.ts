@@ -2,6 +2,7 @@ import { pool } from "@/lib/db";
 import { createPaymentAttempt } from "@/repositories/pagamento-repository";
 import {
   getOrderForUpdate,
+  getOrderTotalValue,
   updateOrderPaymentStatus,
 } from "@/repositories/pedidos.repository";
 import { PoolClient } from "pg";
@@ -62,11 +63,12 @@ export async function reserveOrderForPayment(
     }
 
     await updateOrderPaymentStatus(orderId, "processando", client);
+    const orderTotalValue = await getOrderTotalValue(client, slug, orderId);
 
 
     const attempt = await createPaymentAttempt({
       pedidoId: orderId,
-      valor: validationRes.order.valor_total,
+      valor: orderTotalValue,
       idempotencyKey: randomUUID(),
       client,
     });

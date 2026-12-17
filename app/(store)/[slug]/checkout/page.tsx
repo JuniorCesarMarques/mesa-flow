@@ -93,10 +93,10 @@ export default function CheckoutForm() {
     const cartFormated = {
       ...cart,
       items: cart.items.map((item) => ({
+        id: item.id,
         nome: item.nome,
         descricao: item.descricao,
         quantidade: Number(item.quantity),
-        preco: Number(item.preco)
       })),
     };
 
