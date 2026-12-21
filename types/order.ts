@@ -1,6 +1,21 @@
-export type OrderPaymentStatus = "pendente" | "processando" | "pago" | "recusado";
 
-export type CreateOrder =  Omit<Order, "id" | "status" | "criado_em">;
+export type OrderPaymentStatus =
+  | "pendente"
+  | "processando"
+  | "pago"
+  | "cancelado"
+  | "reembolsado";
+
+export type OrderStatusType =
+  | "pendente"
+  | "preparando"
+  | "concluido"
+  | "cancelado";
+
+export type CreateOrder = Omit<
+  Order,
+  "id" | "status" | "criado_em"
+>;
 
 export type OrderDisplay = {
   id: string;
@@ -13,21 +28,21 @@ export type OrderDisplay = {
     preco: number;
     quantidade: number;
   }[];
-}
-
+};
 
 export type Order = {
   id: string;
   loja_id: string;
   nome_cliente: string;
   telefone_cliente: string;
-  cep: string;
+  cep: string | null;
   rua: string;
   numero: string;
   complemento: string;
   bairro: string;
   cidade: string;
-  observacao: string;
+  valor_frete: number | string | null;
+  observacao: string | null;
   status: OrderStatusType;
   status_pagamento: OrderPaymentStatus;
   criado_em: string;
@@ -44,26 +59,24 @@ export type OrderItem = {
   criado_em: string;
 };
 
-export type OrderStatusType = "pendente" | "preparando" | "concluido" | "cancelado";
-
 export type OrderSummaryProps = {
+  id: string;
+  rua: string;
+  numero: string;
+  complemento: string;
+  bairro: string;
+  cidade: string;
+  cep: string | null;
+  valor_frete: number | string | null;
+  observacao: string | null;
+  status: OrderStatusType;
+  status_pagamento: OrderPaymentStatus;
+  valor_total: number;
+  items: {
     id: string;
-    rua: string;
-    numero: string;
-    complemento: string;
-    bairro: string;
-    cidade: string;
-    cep: string | null;
-    valor_frete: number | string | null;
-    observacao: string | null;
-    status: OrderStatusType;
-    status_pagamento: OrderPaymentStatus;
-    valor_total: number,
-    items: {
-      id: string;
-      nome: string;
-      quantidade: number;
-      preco: number | string | null;
-      descricao: string;
-    }[];
+    nome: string;
+    quantidade: number;
+    preco: number | string | null;
+    descricao: string;
+  }[];
 };

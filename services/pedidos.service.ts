@@ -17,6 +17,7 @@ export default async function validateOrderForPayment(
   client: PoolClient,
 ): Promise<
 | {success: false, reason: "not_found" | "already_paid"}
+| {success: false, reason: "terminal_status"}
 | {success: false, reason: "processing", order: Omit<Order, "items">}
 | {success: true, order: Omit<Order, "items">}
 >{
@@ -34,6 +35,13 @@ export default async function validateOrderForPayment(
     return { success: false, reason: "processing", order};
   }
 
+  if (
+    order.status_pagamento === "cancelado" ||
+    order.status_pagamento === "reembolsado"
+  ) {
+    return { success: false, reason: "terminal_status" };
+  }
+
   return { success: true, order };
 }
 
@@ -41,7 +49,7 @@ export async function reserveOrderForPayment(
   orderId: string,
   slug: string,
 ): Promise<
-| {success: false, reason: "not_found" | "already_paid" }
+| {success: false, reason: "not_found" | "already_paid" | "terminal_status" }
 | {success: false, reason: "processing", order: Omit<Order, "items"> }
 | {success: true, order: Omit<Order, "items">, attempt: PaymentAttempt }
 > {

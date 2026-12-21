@@ -1,20 +1,10 @@
-type CardPaymentData = {
-  token: string;
-  payment_method_id: string;
-  installments: number;
-  payer: {
-    email: string;
-    identification: {
-      type: string;
-      number: string;
-    };
-  };
-};
+
+import { CardPaymentData } from "@/types/payment";
 
 interface CreateMercadoPagoOrder {
   accessToken: string;
   idempotencyKey: string;
-  orderId: string;
+  attemptId: string;
   amount: string;
   formData: CardPaymentData;
 }
@@ -22,21 +12,25 @@ interface CreateMercadoPagoOrder {
 export async function createMercadoPagoOrder({
   accessToken,
   idempotencyKey,
-  orderId,
+  attemptId,
   amount,
   formData,
 }: CreateMercadoPagoOrder) {
-  const response = await fetch("https://api.mercadopago.com/v1/orders", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${accessToken}`,
-      "X-Idempotency-Key": idempotencyKey,
-    },
-    body: JSON.stringify({
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15_000);
+
+  try {
+    const response = await fetch("https://api.mercadopago.com/v1/orders", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${accessToken}`,
+        "X-Idempotency-Key": idempotencyKey,
+      },
+      body: JSON.stringify({
       type: "online",
       processing_mode: "automatic",
-      external_reference: orderId,
+      external_reference: attemptId,
       total_amount: amount,
       payer: {
         email: formData.payer.email,
@@ -55,15 +49,29 @@ export async function createMercadoPagoOrder({
           },
         ],
       },
-    }),
-    cache: "no-store",
-  });
+      }),
+      cache: "no-store",
+      signal: controller.signal,
+    });
 
-  const data = await response.json();
-
-  return {
-    ok: response.ok,
-    status: response.status,
-    data,
-  };
+    const data = await response.json().catch(() => null);
+    return {
+      ok: response.ok,
+      status: response.status,
+      data,
+      communicationError: null as "timeout" | "network" | null,
+    };
+  } catch (error) {
+    return {
+      ok: false,
+      status: 0,
+      data: null,
+      communicationError:
+        error instanceof Error && error.name === "AbortError"
+          ? ("timeout" as const)
+          : ("network" as const),
+    };
+  } finally {
+    clearTimeout(timeout);
+  }
 }

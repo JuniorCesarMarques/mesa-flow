@@ -1,6 +1,10 @@
 import { decrypt } from "@/lib/crypto";
+import { Integration } from "@/types/integration";
+import { TokenData } from "@/types/payment";
 
-export async function refreshMercadoPagoToken(integration: any) {
+export async function refreshMercadoPagoToken(
+  integration: Integration,
+): Promise<TokenData> {
   const refreshToken = decrypt(integration.refresh_token);
 
   const response = await fetch(

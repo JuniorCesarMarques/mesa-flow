@@ -42,7 +42,7 @@ export default async function OrderTrackingPage({
 
   const paymentStatus = pedido.status_pagamento;
   const paymentApproved = paymentStatus === "pago";
-  const paymentFailed = paymentStatus === "recusado";
+  const paymentFailed = paymentStatus === "cancelado";
 
   const currentStatus =
     orderStatuses[pedido.status] ?? orderStatuses.pendente;
