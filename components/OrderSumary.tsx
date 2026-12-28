@@ -9,7 +9,6 @@ const formatCurrency = (value: number) =>
 
 export default function OrderSummary({ order }: { order: OrderSummaryProps}) {
 
-  console.log("PEDIDO", order);
   const subtotal = order.items.reduce(
     (total, item) =>
       total + Number(item.preco ?? 0) * item.quantidade,

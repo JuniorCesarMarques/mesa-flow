@@ -15,6 +15,7 @@ export const createOrder = async (data: CreateOrder, client: PoolClient) => {
         INSERT INTO pedidos (
             loja_id,
             nome_cliente,
+            email,
             telefone_cliente,
             cep,
             rua,
@@ -24,10 +25,11 @@ export const createOrder = async (data: CreateOrder, client: PoolClient) => {
             cidade,
             valor_frete,
             observacao
-        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id`,
+        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id`,
     [
       data.loja_id,
       data.nome_cliente,
+      data.email,
       data.telefone_cliente,
       data.cep,
       data.rua,

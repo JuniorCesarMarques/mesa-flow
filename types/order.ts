@@ -34,6 +34,7 @@ export type Order = {
   id: string;
   loja_id: string;
   nome_cliente: string;
+  email: string;
   telefone_cliente: string;
   cep: string | null;
   rua: string;

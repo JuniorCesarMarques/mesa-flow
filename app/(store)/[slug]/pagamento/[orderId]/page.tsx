@@ -1,5 +1,4 @@
-import { CardPaymentForm } from "@/components/CardPaymentForm";
-import OrderSumary from "@/components/OrderSumary";
+import PaymentClientPage from "@/components/PaymentClientPage";
 import { getOrderById } from "@/repositories/pedidos.repository";
 
 export default async function Pagamento({
@@ -18,12 +17,7 @@ export default async function Pagamento({
   
   return (
     <div className="w-full max-w-xl mx-auto">
-      <OrderSumary order={order} />
-      <CardPaymentForm
-        amount={order.valor_total}
-        orderId={orderId}
-        slug={slug}
-      />
+      <PaymentClientPage order={order} slug={slug} />
     </div>
   );
 }

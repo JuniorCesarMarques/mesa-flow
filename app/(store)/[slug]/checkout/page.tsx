@@ -11,6 +11,7 @@ import toast from "react-hot-toast";
 
 export type CheckoutFormData = {
   nome_cliente: string;
+  email: string;
   telefone_cliente: string;
   cep: string;
   rua: string;
@@ -45,6 +46,7 @@ export default function CheckoutForm() {
     mode: "onBlur",
     defaultValues: {
       nome_cliente: "",
+      email: "",
       telefone_cliente: "",
       cep: "",
       rua: "",
@@ -159,6 +161,26 @@ export default function CheckoutForm() {
             {errors.nome_cliente && (
               <p className="mt-1 text-xs text-red-500">
                 {errors.nome_cliente.message}
+              </p>
+            )}
+          </div>
+          <div>
+            <label className={labelClass}>Email</label>
+            <input
+              {...register("email", {
+                required: "Informe seu email.",
+                minLength: {
+                  value: 3,
+                  message: "Informe seu email.",
+                },
+              })}
+              placeholder="Seu email"
+              autoComplete="email"
+              className={inputClass}
+            />
+            {errors.nome_cliente && (
+              <p className="mt-1 text-xs text-red-500">
+                {errors.email?.message}
               </p>
             )}
           </div>

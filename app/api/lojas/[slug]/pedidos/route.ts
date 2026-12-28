@@ -1,8 +1,6 @@
 import { calcularFrete } from "@/lib/calcularFrete";
 import { getStoreBySlug } from "@/repositories/lojas.repository";
 import {
-  createOrder,
-  createOrderItem,
   createOrderWithItems,
   getOrdersBySlug,
 } from "@/repositories/pedidos.repository";

@@ -19,7 +19,9 @@ export async function POST(
   { params }: { params: Promise<{ slug: string; orderId: string }> },
 ) {
   try {
+
     const { slug, orderId } = await params;
+    
     if (!slug || !orderId) {
       return Response.json({ error: "Parâmetros inválidos." }, { status: 400 });
     }
@@ -55,6 +57,7 @@ export async function POST(
     let mpOrder: unknown;
 
     if (!reservedOrder.success) {
+      
       if (paymentAttempt.provider_order_id) {
         const result = await getMercadoPagoOrder(
           accessToken,

@@ -2,7 +2,11 @@ import { pool } from "@/lib/db";
 import { updatePaymentAttempt } from "@/repositories/pagamento-repository";
 import { updateOrderPaymentStatus } from "@/repositories/pedidos.repository";
 import { OrderPaymentStatus } from "@/types/order";
-import { CardPaymentData, PaymentAttemptStatus } from "@/types/payment";
+import {
+  CardPaymentData,
+  PaymentAttemptStatus,
+  PixPaymentData,
+} from "@/types/payment";
 
 interface UpdatePaymentResult {
   orderId: string;
@@ -31,6 +35,29 @@ export function isCardPaymentData(value: unknown): value is CardPaymentData {
   );
 }
 
+export function isPixPaymentData(value: unknown): value is PixPaymentData {
+  if (value === null || value === undefined) return true;
+  if (typeof value !== "object" || value === null) return false;
+
+  const payer = (value as Partial<PixPaymentData>).payer;
+  if (payer === undefined) return true;
+  if (typeof payer !== "object" || payer === null) return false;
+  if (typeof payer.email !== "string" || payer.email.trim() === "") return false;
+
+  if (payer.identification !== undefined) {
+    if (
+      typeof payer.identification !== "object" ||
+      payer.identification === null ||
+      typeof payer.identification.type !== "string" ||
+      typeof payer.identification.number !== "string"
+    ) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
 export function getMercadoPagoPaymentStatus(status: string): {
   orderStatus: OrderPaymentStatus;
   attemptStatus: PaymentAttemptStatus;
@@ -57,6 +84,7 @@ export function getMercadoPagoPaymentStatus(status: string): {
 
 export function getMercadoPagoResponseStatus(response: unknown): string | null {
   if (typeof response !== "object" || response === null) return null;
+  
   if (!("status" in response) || typeof response.status !== "string")
     return null;
   return response.status;

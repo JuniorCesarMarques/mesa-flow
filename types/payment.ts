@@ -48,3 +48,13 @@ export type CardPaymentData = {
     };
   };
 };
+
+export type PixPaymentData = {
+  payer?: {
+    email: string;
+    identification?: {
+      type: string;
+      number: string;
+    };
+  };
+};
