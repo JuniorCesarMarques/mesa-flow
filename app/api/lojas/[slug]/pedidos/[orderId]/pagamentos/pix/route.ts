@@ -19,6 +19,8 @@ export async function POST(
   req: Request,
   { params }: { params: Promise<{ slug: string; orderId: string }> },
 ) {
+
+  console.log("INICIOU ROTA")
   try {
     const { slug, orderId } = await params;
 
@@ -143,6 +145,8 @@ export async function POST(
         mpOrder = matchingOrders[0];
       }
     } else {
+
+      console.log("NOVO PEDIDO")
       // PRIMEIRA TENTATIVA
       if (!isPixPaymentData(formData)) {
         return Response.json(
@@ -166,8 +170,6 @@ export async function POST(
         amount: amount.toFixed(2),
         payer: { email: reservedOrder.order.email }
       });
-
-      console.log(mpResponse);
 
 
       if (!mpResponse.ok) {
@@ -266,7 +268,19 @@ export async function POST(
       providerResponse: mpOrder,
     });
 
-    console.log("pix no servidor", getMercadoPagoPixData(mpOrder));
+    console.log("RESPOSTA: ---->>>", {
+      success: paymentStatus.attemptStatus === "processed",
+      status: providerStatus,
+      providerOrderId:
+        getMercadoPagoResponseId(mpOrder) ?? paymentAttempt.provider_order_id,
+      pix: getMercadoPagoPixData(mpOrder),
+      message:
+        paymentStatus.attemptStatus === "processed"
+          ? "Pagamento aprovado com sucesso."
+          : paymentStatus.attemptStatus === "failed"
+            ? "Pagamento recusado."
+            : "Pagamento Pix aguardando confirmação.",
+    })
 
     return Response.json({
       success: paymentStatus.attemptStatus === "processed",

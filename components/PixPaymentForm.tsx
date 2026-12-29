@@ -25,7 +25,9 @@ type PixPaymentFormProps = {
 };
 
 export function PixPaymentForm({ orderId, slug }: PixPaymentFormProps) {
+
   const router = useRouter();
+
   const [pix, setPix] = useState<PixData | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -36,6 +38,7 @@ export function PixPaymentForm({ orderId, slug }: PixPaymentFormProps) {
 
   const createOrCheckPayment = useCallback(async () => {
     if (pollingRef.current) return;
+    
     pollingRef.current = true;
     setLoading(true);
 
@@ -57,8 +60,8 @@ export function PixPaymentForm({ orderId, slug }: PixPaymentFormProps) {
       setStatus(data.status ?? null);
       setMessage(data.message ?? null);
       setError(null);
-      console.log("pix no front", pix);
-      console.log("data no front", data)
+
+
       if (data.pix) setPix(data.pix);
 
       if (data.status === "processed" || data.success) {

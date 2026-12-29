@@ -7,16 +7,20 @@ type OrderCardProps = {
 }
 
 export default function OrderCard({ order, onViewDetails }: OrderCardProps) {
+
   const formattedDate = new Intl.DateTimeFormat("pt-BR", {
     day: "2-digit",
     month: "2-digit",
     hour: "2-digit",
     minute: "2-digit",
   }).format(new Date(order.criado_em));
+
   const itemCount = order.items.reduce(
     (total, item) => total + item.quantidade,
     0,
   );
+
+  console.log(order);
 
   return (
     <article className="flex h-full flex-col gap-4 rounded-xl border border-zinc-200 bg-white p-4 transition hover:border-orange-200 hover:shadow-sm">
@@ -40,12 +44,12 @@ export default function OrderCard({ order, onViewDetails }: OrderCardProps) {
         </span>
       </div>
 
-      <button
+      {/* <button
         onClick={onViewDetails}
         className="mt-auto w-full rounded-lg border border-orange-500 py-2 text-sm font-medium text-orange-600 transition hover:bg-orange-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
       >
         Ver detalhes
-      </button>
+      </button> */}
     </article>
   );
 }

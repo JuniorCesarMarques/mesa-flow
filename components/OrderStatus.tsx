@@ -5,7 +5,7 @@ const statusConfig: Record<
   { label: string; className: string }
 > = {
   pendente: {
-    label: "Novo pedido",
+    label: "Aguardando",
     className: "bg-blue-50 text-blue-700",
   },
   preparando: {
@@ -23,6 +23,7 @@ const statusConfig: Record<
 };
 
 export default function OrderStatus({ status }: { status: OrderStatusType }) {
+
   const config = statusConfig[status];
 
   return (

@@ -24,7 +24,6 @@ export async function getValidAccessToken(slug: string) {
     Date.now() + newTokens.expires_in * 1000
   );
 
-
   await updatePaymentIntegrationTokens(integration.id, {
     access_token: newTokens.access_token,
     refresh_token: newTokens.refresh_token,
